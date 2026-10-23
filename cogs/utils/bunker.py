@@ -1102,7 +1102,9 @@ class BunkerUtils(Cog):
     values = value_keys if isinstance(value_keys, list) else [value_keys]
     if index >= len(values):
       return None
-    value = str(values[index]) if trait == "age" else await self.translate_card_values([values[index]], lang)
+    value = await self.format_trait_value(card, trait, index, lang)
+    if value == "—":
+      return None
     label = strings[f"card_option_{trait}"]
     if emoji:
       label = f"{TRAIT_EMOJIS[trait]} {label}"
@@ -1560,6 +1562,25 @@ class BunkerUtils(Cog):
   async def before_recover_matches(self) -> None:
     await self.bot.wait_until_ready()
 
+  async def format_trait_value(self, card: dict, trait: str, index: int, lang: str) -> str:
+    tm = self.bot.get_cog("TranslateMessage")
+    if trait == "gender":
+      gender = await tm.translate_message(card.get("gender_key", ""), lang)
+      orientation_key = card.get("orientation_key")
+      if orientation_key:
+        orientation = await tm.translate_message(orientation_key, lang)
+        return f"{gender} | {orientation}"
+      return gender
+
+    if trait == "age":
+      return str(card.get("age", "—"))
+
+    value_keys = card.get(TRAIT_CARD_KEYS.get(trait), card.get(trait, []))
+    values = value_keys if isinstance(value_keys, list) else [value_keys]
+    if index < len(values):
+      return await self.translate_card_values([values[index]], lang)
+    return "—"
+
   def format_utc(self, timestamp) -> Optional[str]:
     if not timestamp:
       return None
@@ -1643,6 +1664,8 @@ class BunkerUtils(Cog):
         entry["bot"] = 1
       if card.get("gender_key"):
         entry["gender"] = await tm.translate_message(card["gender_key"], lang)
+        if card.get("orientation_key"):
+          entry["orientation"] = await tm.translate_message(card["orientation_key"], lang)
       entry["age"] = card.get("age")
       for trait in ("profession", "health", "hobby", "phobia", "skill", "baggage"):
         items = await self.translate_card_items(card.get(TRAIT_CARD_KEYS[trait], []), lang)
@@ -1984,7 +2007,7 @@ class BunkerUtils(Cog):
       values = values if isinstance(values, list) else [values]
       if index >= len(values):
         continue
-      value = str(values[index]) if trait == "age" else await self.translate_card_values([values[index]], lang)
+      value = await self.format_trait_value(card, trait, index, lang)
       options.append(SelectOption(label=f"{TRAIT_EMOJIS[trait]} {strings[f'card_option_{trait}']}: {value}"[:100], value=choice))
     return options
 
@@ -2059,7 +2082,7 @@ class BunkerUtils(Cog):
 
   async def build_profile_view(self, card: dict, lang: str, strings: dict):
     tm = self.bot.get_cog("TranslateMessage")
-    gender = await tm.translate_message(card["gender_key"], lang)
+    gender_display = await self.format_trait_value(card, "gender", 0, lang)
     sections = []
     for trait, card_key in (
       ("profession", "profession_keys"), ("health", "health_condition_keys"), ("hobby", "hobby_keys"), ("phobia", "phobia_keys"), ("skill", "skill_keys"),
@@ -2067,7 +2090,7 @@ class BunkerUtils(Cog):
     ):
       title = f"{TRAIT_EMOJIS[trait]} {strings[f'card_option_{trait}']}"
       sections.append((title, await self.translate_card_list(card[card_key], lang)))
-    return build_player_profile_view(strings, gender, card["age"], sections)
+    return build_player_profile_view(strings, gender_display, card["age"], sections)
 
   async def build_settings_summary_lines(self, session: BunkerSession, lang: str) -> list:
     settings_titles = await self.get_settings_titles(lang)

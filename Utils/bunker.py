@@ -14,7 +14,7 @@ from nextcord.ui import Modal, TextInput
 from Utils.parse_time import parse_time
 from Utils.bunker_config import (
   SCENARIOS, pick_bunker_description_key, pick_equipment_keys, pick_problem_keys, generate_bot_names, CHARACTERISTIC_POOLS, unique_values, pick_gender_key,
-  roll_age
+  pick_orientation_key, roll_age
 )
 
 flags = MessageFlags()
@@ -741,6 +741,7 @@ def build_character_card(extra_count: int) -> dict:
   return {
     "profession_keys": [random.choice(pools["profession"])],
     "gender_key": pick_gender_key(),
+    "orientation_key": pick_orientation_key(),
     "age": roll_age(),
     "health_condition_keys": [random.choice(pools["health"])],
     "hobby_keys": extras["hobby"],
