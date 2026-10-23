@@ -139,6 +139,13 @@ CATASTROPHE_KEY = "catastrophe_mode"
 CATASTROPHE_DEFAULT = "random"
 CATASTROPHE_RANDOM_OPTION = ("random", "bunker.settings.catastrophe.random.label", "bunker.settings.catastrophe.random.description")
 
+LAUNCH_ACCESS_KEY = "launch_access"
+LAUNCH_ROLES_KEY = "launch_role_ids"
+LAUNCH_ACCESS_ADMINS = "admins"
+LAUNCH_ACCESS_ROLES = "roles"
+LAUNCH_ACCESS_EVERYONE = "everyone"
+LAUNCH_ACCESS_DEFAULT = LAUNCH_ACCESS_ADMINS
+
 def build_catastrophe_options() -> list:
   options = [CATASTROPHE_RANDOM_OPTION]
   for scenario in SCENARIOS:

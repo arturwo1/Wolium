@@ -55,6 +55,8 @@
   "bunker_config.equipment.23": "CNC machine — a computer-controlled machine tool",
   "bunker_config.equipment.29": "radiation dosimeters — devices that measure radiation",
   "bunker_config.equipment.30": "outside camera — a camera showing the area in front of the bunker door",
+  "bunker.messages.launch_denied_admins": "Only server administrators can start a Bunker game here.",
+  "bunker.messages.launch_denied_roles": "You don't have a required role to start a Bunker game on this server.",
   "assumption_of_mary": "Assumption of Mary",
   "automod.ai_scanning_rules": "AI scanning rules",
   "automod.also_deleted": "Also deleted from the same user",

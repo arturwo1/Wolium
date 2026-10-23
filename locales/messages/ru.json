@@ -84,6 +84,8 @@
   "bunker.messages.guild_game_limit_reached": "На сервере уже максимум одновременных игр в Бункер (5). Дождись завершения одной из них.",
   "bunker.messages.invalid_setting_value": "Недопустимое значение. Проверь допустимый диапазон и попробуй ещё раз.",
   "bunker.messages.invalid_vote_target": "Этого игрока нельзя выбрать целью голосования.",
+  "bunker.messages.launch_denied_admins": "",
+  "bunker.messages.launch_denied_roles": "",
   "bunker.messages.lobby_full": "Лобби уже заполнено.",
   "bunker.messages.need_more_players_than_capacity": "Участников должно быть как минимум на 2 больше, чем вместимость бункера — иначе будет либо некого выгонять, либо голосование пройдёт совсем без раскрытых карточек.",
   "bunker.messages.need_two_players": "Нужно минимум 2 участника.",

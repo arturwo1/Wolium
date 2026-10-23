@@ -41,6 +41,8 @@
   "bunker.messages.guild_game_limit_reached": "",
   "bunker.messages.invalid_setting_value": "",
   "bunker.messages.invalid_vote_target": "",
+  "bunker.messages.launch_denied_admins": "",
+  "bunker.messages.launch_denied_roles": "",
   "bunker.messages.need_more_players_than_capacity": "",
   "bunker.messages.need_two_players": "",
   "bunker.messages.no_bots_to_remove": "",

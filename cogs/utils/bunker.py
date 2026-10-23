@@ -30,6 +30,9 @@ from Utils.bunker import (
   REPAIR_COOLDOWN_SECONDS, HEAL_BACKOFF_MAX_SECONDS, OUTBOX_LIMIT, OUTBOX_MAX_ATTEMPTS, MAX_THREAD_RETRY_ATTEMPTS, MIN_EXTRA_PLAYERS_OVER_CAPACITY,
   GENERATION_PROGRESS_SECONDS, PROGRESS_STAGE_STEPS, PROGRESS_STAGE_KEYS, AI_TEASER_LIMIT, AI_SUMMARY_LIMIT, ACTIVITY_PATH_TEMPLATE,
 
+  LAUNCH_ACCESS_KEY, LAUNCH_ROLES_KEY, LAUNCH_ACCESS_ADMINS, 
+  LAUNCH_ACCESS_ROLES, LAUNCH_ACCESS_EVERYONE, LAUNCH_ACCESS_DEFAULT,
+
   AI_STORY_KEY, AI_STORY_DEFAULT, ANONYMITY_KEY, ANONYMITY_DEFAULT, CATASTROPHE_KEY, CATASTROPHE_DEFAULT, DIFFICULTY_OPTIONS, ANONYMITY_OPTIONS,
   AI_STORY_OPTIONS, SETTINGS_CATEGORIES, build_catastrophe_options, get_setting_entry, format_setting_display, format_setting_edit_default,
   validate_setting_value,
@@ -58,6 +61,8 @@ DEFER_UPDATE_ACTIONS = {"join", "bots", "difficulty", "cancel", "endgame", "star
 DEFER_EPHEMERAL_ACTIONS = {"rules", "translate", "myprofile", "phaseaction", "settings", "alive", "repair"}
 
 STRING_KEYS = {
+  "launch_denied_admins": "bunker.messages.launch_denied_admins",
+  "launch_denied_roles": "bunker.messages.launch_denied_roles",
   "title": "bunker.main.title",
   "creator_label": "bunker.main.creator_label",
   "players_label": "bunker.main.players_label",
@@ -1738,6 +1743,53 @@ class BunkerUtils(Cog):
     titles[CATASTROPHE_KEY] = await tm.translate_message("bunker.settings.catastrophe_mode.title", lang)
     titles[AI_STORY_KEY] = await tm.translate_message("bunker.settings.ai_story.title", lang)
     return titles
+
+  def parse_role_ids(self, raw) -> set[int]:
+    if not raw:
+      return set()
+    if isinstance(raw, str):
+      try:
+        raw = loads(raw)
+      except Exception:
+        return set()
+    if not isinstance(raw, (list, tuple, set)):
+      return set()
+    result = set()
+    for item in raw:
+      try:
+        result.add(int(item))
+      except (ValueError, TypeError):
+        pass
+    return result
+
+  async def get_launch_denial(self, guild: Guild, member: Member) -> Optional[str]:
+    if not guild or not member:
+      return "launch_denied_admins"
+
+    if member.id == guild.owner_id or getattr(member.guild_permissions, "administrator", False):
+      return None
+
+    data_manager = self.bot.get_cog("DataManager")
+    row = await data_manager.get_row(
+      "guild_settings_bunker",
+      {"guild_id": guild.id},
+      [LAUNCH_ACCESS_KEY, LAUNCH_ROLES_KEY],
+      guild=guild,
+      user=member
+    ) or {}
+
+    mode = row.get(LAUNCH_ACCESS_KEY) or LAUNCH_ACCESS_DEFAULT
+
+    if mode == LAUNCH_ACCESS_EVERYONE:
+      return None
+
+    if mode == LAUNCH_ACCESS_ROLES:
+      allowed_roles = self.parse_role_ids(row.get(LAUNCH_ROLES_KEY))
+      if any(role.id in allowed_roles for role in member.roles):
+        return None
+      return "launch_denied_roles"
+
+    return "launch_denied_admins"
 
   async def load_base_settings(self, guild: Guild, user: Member):
     data_manager = self.bot.get_cog("DataManager")
