@@ -4,6 +4,7 @@ from json import load, dump, loads, JSONDecodeError
 from subprocess import run
 from pathlib import Path
 from asyncio import Lock, to_thread
+from os import replace
 
 log = logging.getLogger("LocaleSync")
 
@@ -22,9 +23,11 @@ def load_json(path):
     log.error("Ошибка синтаксиса в %s: %s", path, e)
     return None
 
-def save_json(path, data):
-  with open(path, "w", encoding="utf-8") as f:
-    dump(data, f, ensure_ascii=False, indent=2, sort_keys=True)
+def save_json(path: Path, data):
+    temp_path = path.with_suffix(".tmp")
+    with open(temp_path, "w", encoding="utf-8") as f:
+      dump(data, f, ensure_ascii=False, indent=2, sort_keys=True)
+    replace(temp_path, path)
 
 def get_git_baseline(rel_path):
   try:
@@ -32,11 +35,12 @@ def get_git_baseline(rel_path):
     result = run(
       ["git", "show", f"HEAD:{git_path}"],
       capture_output=True,
-      check=True
+      check=True,
+      timeout=5
     )
     return loads(result.stdout.decode("utf-8"))
   except Exception as e:
-    log.debug("Не удалось получить git baseline для %s: %s", rel_path, e)
+    log.exception("Не удалось получить git baseline для %s: %s", rel_path, e)
     return None
 
 class LocaleSync(commands.Cog):
@@ -58,7 +62,7 @@ class LocaleSync(commands.Cog):
       current_en = load_json(en_file)
       
       if current_en is None:
-        log.warning("Пропуск синхронизации для %s из-за ошибки чтения базового файла.", current_dir.name)
+        log.error("Пропуск синхронизации для %s из-за ошибки чтения базового файла.", current_dir.name)
         if rel_path in full_cache:
           new_cache[rel_path] = full_cache[rel_path]
         continue
@@ -80,8 +84,13 @@ class LocaleSync(commands.Cog):
         if current_en[key] != previous_en[key]
       }
 
-      if not added and not removed and not changed:
+      keys_list = list(current_en.keys())
+      is_messy = keys_list != sorted(keys_list)
+
+      if not added and not removed and not changed and not is_messy:
         continue
+
+      save_json(en_file, current_en)
 
       for lang_file in current_dir.glob("*.json"):
         if lang_file.stem == BASE_LANG or lang_file.name.startswith('.'):
@@ -122,6 +131,10 @@ class LocaleSync(commands.Cog):
   @sync.before_loop
   async def before_sync(self):
     await self.bot.wait_until_ready()
+
+  @sync.error
+  async def sync_error(self, error):
+    log.exception("Ошибка в фоновой задаче sync:", exc_info=error)
 
 def setup(bot: commands.Bot):
   bot.add_cog(LocaleSync(bot))
