@@ -78,6 +78,8 @@ MATCH_RECOVERY_INTERVAL_MINUTES = 10
 MATCH_RECOVERY_BATCH = 20
 FINISHED_GRACE_SECONDS = 120
 
+BASE_TRAIT_COUNT = 4
+
 PHASE_INITIAL_DISCUSSION = "initial_discussion"
 PHASE_REVEAL = "reveal"
 PHASE_DISCUSSION = "discussion"
@@ -728,16 +730,18 @@ def build_permission_error_view(missing_labels: list, strings: dict, category_na
     TextDisplay(f"-# {strings['permission_error_hint']}")
   ], Color.red().value, spoiler=False)
 
-def build_character_card(extra_count: int) -> dict:
+def build_character_card(total_traits: int) -> dict:
   pools = {kind: unique_values(pool) for kind, pool in CHARACTERISTIC_POOLS.items()}
   extras = {kind: [] for kind in EXTRA_TRAIT_KINDS}
-  order = list(EXTRA_TRAIT_KINDS)
-  random.shuffle(order)
-  for index in range(max(0, min(extra_count, MAX_EXTRA_TRAITS))):
-    kind = order[index % len(order)]
-    available = [value for value in pools[kind] if value not in extras[kind]]
-    if available:
-      extras[kind].append(random.choice(available))
+  to_place = max(total_traits - BASE_TRAIT_COUNT, 0)
+  while to_place > 0:
+    candidates = [kind for kind in EXTRA_TRAIT_KINDS if len(extras[kind]) < len(pools[kind])]
+    if not candidates:
+      break
+    smallest = min(len(extras[kind]) for kind in candidates)
+    kind = random.choice([item for item in candidates if len(extras[item]) == smallest])
+    extras[kind].append(random.choice([value for value in pools[kind] if value not in extras[kind]]))
+    to_place -= 1
   return {
     "profession_keys": [random.choice(pools["profession"])],
     "gender_key": pick_gender_key(),
@@ -759,7 +763,8 @@ def assign_catastrophe_and_cards(session: BunkerSession) -> None:
   years = random.randint(*profile["apocalypse_years"])
   session.apocalypse_duration_years = years
   extra_count = to_int(session.settings.get("extra_traits_count", 3))
-  session.player_cards = {participant_id: build_character_card(extra_count) for participant_id in session.all_participant_ids()}
+  total_traits = session.rounds_count() + extra_count
+  session.player_cards = {participant_id: build_character_card(total_traits) for participant_id in session.all_participant_ids()}
   session.bot_names = generate_bot_names(session.bots)
   session.alive_participant_ids = session.all_participant_ids()
   session.revealed_traits = {participant_id: [] for participant_id in session.all_participant_ids()}
