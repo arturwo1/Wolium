@@ -1399,18 +1399,22 @@ class WebRequestsWorker(commands.Cog):
       def _build_channels():
         result = {
           "message_channels": {},
-          "voice_channels": {}
+          "voice_channels": {},
+          "category_channels": {}
         }
         message_channels = [ch for ch in guild.channels if not isinstance(ch, CategoryChannel)] + list(guild.threads)
         voice_channels = guild.voice_channels
+        category_channels = guild.categories
         for message_channel in message_channels:
           if not all([getattr(message_channel.permissions_for(member), permission, False) for permission in ["read_message_history", "view_channel"]+(["connect"] if isinstance(message_channel, VoiceChannel) else [])]):
             continue
-          result["message_channels"][message_channel.id] = {"name": message_channel.name, "type": message_channel.__class__.__name__}
+          result["message_channels"][message_channel.id] = {"name": message_channel.name}
         for voice_channel in voice_channels:
           if not all([getattr(voice_channel.permissions_for(member), permission, False) for permission in ["connect", "view_channel"]]):
             continue
-          result["voice_channels"][voice_channel.id] = {"name": voice_channel.name, "type": voice_channel.__class__.__name__}
+          result["voice_channels"][voice_channel.id] = {"name": voice_channel.name}
+        for category_channel in category_channels:
+          result["category_channels"][category_channel.id] = {"name": category_channel.name}
 
         return result
 
