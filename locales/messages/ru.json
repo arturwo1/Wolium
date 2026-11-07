@@ -890,7 +890,7 @@
   "gpt.model_too_busy": "",
   "gpt.no_tokens": "",
   "gpt.overloaded": "",
-  "gpt.payment_required": "",
+  "gpt.payment_required": "Сервис временно отклонил запрос, пожалуйста, повторите попытку позже.",
   "gpt.reply_too_old": "",
   "gpt.rules_header": "Правила сервера:",
   "gpt.still_thinking": "ИИ все еще думает...",
