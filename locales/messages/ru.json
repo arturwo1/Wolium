@@ -741,7 +741,7 @@
   "error.wait_for_message_check": "",
   "error.wait_for_message_deletion": "Пожалуйста, подождите удаления сообщения.",
   "error.warn_failed": "",
-  "error.your_profile_hidden": "",
+  "error.your_profile_hidden": "Ваш профиль скрыт.",
   "errors.rate_limit": "",
   "errors.unknown": "",
   "family_day": "",
@@ -816,7 +816,7 @@
   "general.channel": "Канал",
   "general.commands": "",
   "general.confirm": "",
-  "general.date": "",
+  "general.date": "Дата",
   "general.deprecated_recently": "",
   "general.developer_server": "",
   "general.disable": "Отключить",
@@ -836,7 +836,7 @@
   "general.link_redirects": "",
   "general.member": "",
   "general.message": "Сообщение",
-  "general.messages": "",
+  "general.messages": "Сообщения",
   "general.moderator": "",
   "general.no_description": "",
   "general.no_reason": "",
@@ -1306,7 +1306,7 @@
   "st_peter_and_paul_day": "",
   "stats.hours_in_voice": "",
   "stats.hours_in_voice_label": "",
-  "stats.message_count_label": "",
+  "stats.message_count_label": "Количество сообщений",
   "stats.messages_label": "",
   "stats.sessions": "",
   "stats.sessions_count": "",
@@ -1359,5 +1359,5 @@
   "wolium_birthday": "",
   "world_aids_day": "",
   "world_childrens_day": "",
-  "year": ""
+  "year": "Год"
 }
