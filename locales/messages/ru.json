@@ -1,7 +1,7 @@
 {
   "about.bot_info": "",
   "action.cancelled": "Действие отменено.",
-  "all": "",
+  "all": "За всё время",
   "all_saints_day": "",
   "anti_terrorism_day": "",
   "april_fools_day": "",
@@ -1307,7 +1307,7 @@
   "stats.hours_in_voice": "",
   "stats.hours_in_voice_label": "",
   "stats.message_count_label": "Количество сообщений",
-  "stats.messages_label": "",
+  "stats.messages_label": "Всего сообщений:",
   "stats.sessions": "",
   "stats.sessions_count": "",
   "stats.sessions_label": "",
