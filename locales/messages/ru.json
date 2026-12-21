@@ -259,7 +259,7 @@
   "bunker.voice.notice.not_recorded.unavailable": "",
   "bunker.voice.notice.recording": "",
   "bunker.voice.phase.discussion": "",
-  "bunker.voice.phase.initial_discussion": "",
+  "bunker.voice.phase.initial_discussion": "Раунд {round}. Представьтесь и обсудите.",
   "bunker.voice.phase.pause": "",
   "bunker.voice.phase.reveal": "",
   "bunker.voice.phase.tiebreak": "",
