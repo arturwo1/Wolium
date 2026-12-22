@@ -1,4 +1,9 @@
 {
+  "bunker.messages.previous_game_cancelled": "",
+  "bunker.messages.replace_game_button": "",
+  "bunker.phase.skip_button": "",
+  "bunker.phase.skip_not_participant": "",
+  "bunker.phase.skip_unavailable": "",
   "bunker.settings.voice.title": "",
   "bunker.settings.voice_channel.description": "",
   "bunker.settings.voice_channel.label": "",
