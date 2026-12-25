@@ -742,7 +742,7 @@
   "error.less_perms_than_target": "",
   "error.logs_saved": "",
   "error.member_not_found": "",
-  "error.missing_argument": "",
+  "error.missing_argument": "Отсутствует обязательный аргумент.",
   "error.module_loading_failed": "",
   "error.no_commands_for_category": "",
   "error.no_data_for_period": "",
